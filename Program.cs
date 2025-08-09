@@ -46,12 +46,12 @@ unsafe class SpaceInvaders {
       w = 11,
       h = 8
     };
-
-    SDL_FRect destRect = new SDL_FRect {
-      x = 20,
-      y = 20,
-      w = 48,
-      h = 36
+    
+    SDL_FRect spaceship = new SDL_FRect {
+      x = 1,
+      y = 11,
+      w = 9,
+      h = 10
     };
 
     do {
@@ -70,10 +70,29 @@ unsafe class SpaceInvaders {
 
       SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // Black background
       SDL_RenderClear(renderer);
-      var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-      if (timestamp % 2 == 0)
-        SDL_RenderTexture(renderer, spriteSheet, &squidFrame1, &destRect);
-      else SDL_RenderTexture(renderer, spriteSheet, &squidFrame2, &destRect);
+
+      for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 4; j++) {
+          SDL_FRect destRect = new SDL_FRect {
+            x = 25 + 78 * i,
+            y = 30 + 66 * j,
+            w = 48,
+            h = 36
+          };
+          var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+          if (timestamp % 2 == 0)
+            SDL_RenderTexture(renderer, spriteSheet, &squidFrame1, &destRect);
+          else SDL_RenderTexture(renderer, spriteSheet, &squidFrame2, &destRect);
+        }
+      }
+      SDL_FRect spaceshipDest = new SDL_FRect {
+        x = 378,
+        y = 540,
+        w = 45,
+        h = 50
+      };
+      SDL_RenderTexture(renderer, spriteSheet, &spaceship, &spaceshipDest);
+
       SDL_RenderPresent(renderer);
     } while (run);
 
