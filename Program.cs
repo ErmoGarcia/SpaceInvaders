@@ -1,37 +1,84 @@
-﻿using static SDL.SDL3;
+﻿using System.Text;
+using SDL;
+using static SDL.SDL3;
+using static SDL.SDL3_image;
+unsafe class SpaceInvaders {
+  static void Init() {
+    const SDL_InitFlags init_flags = SDL_InitFlags.SDL_INIT_VIDEO;
+    if (!SDL_InitSubSystem(init_flags))
+      throw new InvalidOperationException($"failed to initialise SDL. Error: {SDL_GetError()}");
+  }
 
-const SDL.SDL_InitFlags init_flags = SDL.SDL_InitFlags.SDL_INIT_VIDEO | SDL.SDL_InitFlags.SDL_INIT_GAMEPAD;
-if (!SDL_InitSubSystem(init_flags))
-  throw new InvalidOperationException($"failed to initialise SDL. Error: {SDL_GetError()}");
+  static void Close() {
+    SDL_Quit();
+  }
 
-float frame = 0;
-bool run = true;
+  static void Log(string msg) {
+    byte[] bytes = Encoding.UTF8.GetBytes(msg);
+    fixed (byte* ptr = bytes)
+      SDL_Log(ptr, __arglist(SDL_GetError()));
+  }
 
-unsafe
-{
-  var sdlWindowHandle = SDL_CreateWindow("hello"u8, 800, 600, SDL.SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL.SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY);
-  var renderer = SDL_CreateRenderer(sdlWindowHandle, (SDL.Utf8String)null);
+  static void Main(string[] args) {
+    Init();
 
-  do
-  {
-    SDL_PumpEvents();
+    bool run = true;
 
-    int eventsRead;
-    int events_per_peep = 64;
-    SDL.SDL_Event[] events = new SDL.SDL_Event[events_per_peep];
+    int screenWidth = 800;
+    int screenHeight = 600;
+    var window = SDL_CreateWindow("Space Invaders"u8, screenWidth, screenHeight, 0);
+    if (window == null) {
+      Log("Window could not be created! SDL error: %s\n");
+    }
+    var renderer = SDL_CreateRenderer(window, (Utf8String)null);
 
-    do
-    {
-      eventsRead = SDL_PeepEvents(events, SDL.SDL_EventAction.SDL_GETEVENT, SDL.SDL_EventType.SDL_EVENT_FIRST, SDL.SDL_EventType.SDL_EVENT_LAST);
-      for (int i = 0; i < eventsRead; i++)
-        if (events[i].Type == SDL.SDL_EventType.SDL_EVENT_QUIT)
-          run = false;
-    } while (eventsRead == events_per_peep);
+    var spriteSheet = IMG_LoadTexture(renderer, "sprites.png");
+    SDL_FRect squidFrame1 = new SDL_FRect {
+      x = 1,
+      y = 1,
+      w = 11,
+      h = 8
+    };
+    
+    SDL_FRect squidFrame2 = new SDL_FRect {
+      x = 13,
+      y = 1,
+      w = 11,
+      h = 8
+    };
 
-    SDL_SetRenderDrawColorFloat(renderer, SDL_sinf(frame) / 2 + 0.5f, SDL_cosf(frame) / 2 + 0.5f, 0.3f, 1.0f);
-    SDL_RenderClear(renderer);
-    SDL_RenderPresent(renderer);
-    frame += 0.015f;
-    Thread.Sleep(10);
-  } while (run);
+    SDL_FRect destRect = new SDL_FRect {
+      x = 20,
+      y = 20,
+      w = 48,
+      h = 36
+    };
+
+    do {
+      SDL_PumpEvents();
+
+      int eventsRead;
+      int events_per_peep = 64;
+      SDL_Event[] events = new SDL_Event[events_per_peep];
+
+      do {
+        eventsRead = SDL_PeepEvents(events, SDL_EventAction.SDL_GETEVENT, SDL_EventType.SDL_EVENT_FIRST, SDL_EventType.SDL_EVENT_LAST);
+        for (int i = 0; i < eventsRead; i++)
+          if (events[i].Type == SDL_EventType.SDL_EVENT_QUIT)
+            run = false;
+      } while (eventsRead == events_per_peep);
+
+      SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // Black background
+      SDL_RenderClear(renderer);
+      var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+      if (timestamp % 2 == 0)
+        SDL_RenderTexture(renderer, spriteSheet, &squidFrame1, &destRect);
+      else SDL_RenderTexture(renderer, spriteSheet, &squidFrame2, &destRect);
+      SDL_RenderPresent(renderer);
+    } while (run);
+
+    SDL_DestroyWindow(window);
+    Close();
+  }
 }
+
