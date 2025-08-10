@@ -59,5 +59,12 @@ namespace SpaceInvaders
     {
       SDL_RenderTexture(Renderer, SpriteSheet, &srcRect, &dstRect);
     }
+
+    public void Draw(SDL_FRect rect, float r = 255, float g = 255, float b = 255, float a = 1)
+    {
+      SDL_SetRenderDrawColorFloat(Renderer, r, g, b, a);
+      SDL_RenderFillRect(Renderer, &rect);
+    }
+
   }
 }

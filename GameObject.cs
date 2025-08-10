@@ -1,4 +1,5 @@
 using SDL;
+using static SDL.SDL3;
 
 namespace SpaceInvaders
 {
@@ -22,6 +23,10 @@ namespace SpaceInvaders
     public SDL_FRect Position = position;
     public int MovementDirection { get; set; } = 0;
     private readonly float MovementSpeed = 0.06F;
+    private readonly ulong ReloadTime = 500;
+    private ulong LastShot = 0;
+
+    public bool IsReloading() => SDL_GetTicks() - LastShot < ReloadTime;
 
     public void Render(GameWindow window)
     {
@@ -30,17 +35,46 @@ namespace SpaceInvaders
       Position.x = Math.Max(Position.x, GameWindow.ScreenPadding);
       window.Render(SpritesManager.GetSpaceshiptSprite(), Position);
     }
+
+    public Bullet Shoot()
+    {
+      LastShot = SDL_GetTicks();
+      float bulletPostionX = Position.x + Position.w / 2;
+      float bulletPostionY = GameWindow.ScreenHeight - (GameWindow.ScreenPadding + Position.h);
+      return GameObjectFactory.CreateBullet(bulletPostionX, bulletPostionY);
+    }
+  }
+
+  public class Bullet(SDL_FRect position) : GameObject
+  {
+    public SDL_FRect Position = position;
+    private readonly float MovementSpeed = 0.1F;
+    
+    public void Render(GameWindow window)
+    {
+      Position.y -= MovementSpeed;
+      window.Draw(Position);
+    }
   }
 
   public class GameObjectFactory
   {
+    private static readonly int invaderScaleFactor = 4;
+    private static readonly int invaderGap = 32;
+    private static readonly int invaderPadding = 30;
+
+    private static readonly int invaderWidth = SpritesManager.InvaderSpriteWidth * invaderScaleFactor;
+    private static readonly int invaderHeight = SpritesManager.InvaderSpriteHeight * invaderScaleFactor;
+
+    private static readonly int spaceshipScaleFactor = 5;
+    private static readonly int spaceshipWidth = SpritesManager.SpaceshipSpriteWidth * spaceshipScaleFactor;
+    private static readonly int spaceshipHeight = SpritesManager.SpaceshipSpriteHeight * spaceshipScaleFactor;
+
+    private static readonly int bulletWidth = 5;
+    private static readonly int bulletHeight = 10;
+
     public static Invader CreateInvader(int xOffset, int yOffset)
     {
-      int scaleFactor = 4;
-      int invaderGap = 32;
-      int invaderPadding = 30;
-      int invaderWidth = SpritesManager.InvaderSpriteWidth * scaleFactor;
-      int invaderHeight = SpritesManager.InvaderSpriteHeight * scaleFactor;
       var position = new SDL_FRect
       {
         x = invaderPadding + xOffset * (invaderGap + invaderWidth),
@@ -52,9 +86,6 @@ namespace SpaceInvaders
     }
     public static Spaceship CreateSpaceship()
     {
-      int scaleFactor = 5;
-      int spaceshipWidth = SpritesManager.SpaceshipSpriteWidth * scaleFactor;
-      int spaceshipHeight = SpritesManager.SpaceshipSpriteHeight * scaleFactor;
       var position = new SDL_FRect
       {
         x = GameWindow.ScreenWidth / 2 - spaceshipWidth / 2,
@@ -64,5 +95,18 @@ namespace SpaceInvaders
       };
       return new Spaceship(position);
     }
+
+    public static Bullet CreateBullet(float x, float y)
+    {
+      SDL_FRect position = new()
+      {
+        x = x,
+        y = y,
+        w = bulletWidth,
+        h = bulletHeight
+      };
+      return new Bullet(position);
+    }
+
   }
 }

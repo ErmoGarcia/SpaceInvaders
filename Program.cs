@@ -32,7 +32,9 @@ unsafe class Program
 
     var window = new GameWindow();
 
-    var spaceship = GameObjectFactory.CreateSpaceship();
+    Spaceship spaceship = GameObjectFactory.CreateSpaceship();
+
+    var bullets = new List<Bullet>();
 
     var invadersPerRow = 10;
     var invaderRows = 4;
@@ -64,8 +66,11 @@ unsafe class Program
           {
             if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT)
               spaceship.MovementDirection = 1;
-            else if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT)
+            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT)
               spaceship.MovementDirection = -1;
+            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_SPACE)
+              if (!spaceship.IsReloading())
+                bullets.Add(spaceship.Shoot());
           }
           if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_UP)
             if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT && spaceship.MovementDirection == 1)
@@ -75,16 +80,16 @@ unsafe class Program
         }
       } while (eventsRead == events_per_peep);
 
-
-
       SDL_SetRenderDrawColor(window.Renderer, 0, 0, 0, 255); // Black background
       SDL_RenderClear(window.Renderer);
 
       spaceship.Render(window);
-      for (int i = 0; i < invaders.Length; i++)
-      {
-        invaders[i].Render(window);
-      }
+
+      foreach (var bullet in bullets)
+        bullet.Render(window);
+
+      foreach (var invader in invaders)
+        invader.Render(window);
 
       SDL_RenderPresent(window.Renderer);
     } while (run);
