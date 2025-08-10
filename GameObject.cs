@@ -1,4 +1,5 @@
 using SDL;
+using static SDL.SDL3;
 
 namespace SpaceInvaders
 {
@@ -11,43 +12,6 @@ namespace SpaceInvaders
   {
     public SDL_FRect Position;
 
-    public SDL_FRect Frame1;
-    public SDL_FRect Frame2;
-    public Invader(SDL_FRect position, SDL_FRect frame1, SDL_FRect frame2)
-    {
-      Position = position;
-      Frame1 = frame1;
-      Frame2 = frame2;
-    }
-
-    public void Render(GameWindow window)
-    {
-      var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-      if (timestamp % 2 == 0)
-        window.Render(Frame1, Position);
-      else window.Render(Frame2, Position);
-    }
-  }
-
-  public class Spaceship : GameObject
-  {
-    public SDL_FRect Position;
-    public SDL_FRect Source;
-
-    public Spaceship(SDL_FRect position, SDL_FRect frame)
-    {
-      Position = position;
-      Source = frame;
-    }
-
-    public void Render(GameWindow window)
-    {
-      window.Render(Source, Position);
-    }
-  }
-
-  public class GameObjectFactory
-  {
     private static readonly SDL_FRect InvaderFrame1 = new SDL_FRect
     {
       x = 1,
@@ -62,22 +26,92 @@ namespace SpaceInvaders
       w = 11,
       h = 8
     };
+    private ulong LastRender;
+
+    public Invader(SDL_FRect position)
+    {
+      Position = position;
+      LastRender = SDL_GetTicks();
+    }
+
+    public void Render(GameWindow window)
+    {
+      var ticks = SDL_GetTicks();
+      var interval = ticks - LastRender;
+      if (interval / 1000 % 2 == 0)
+        window.Render(InvaderFrame1, Position);
+      else window.Render(InvaderFrame2, Position);
+    }
+  }
+
+  public class Spaceship : GameObject
+  {
+    public SDL_FRect Position;
+
+    private static readonly SDL_FRect SpaceshipFrame1 = new SDL_FRect
+    {
+      x = 21,
+      y = 11,
+      w = 9,
+      h = 10
+    };
+    private static readonly SDL_FRect SpaceshipFrame2 = new SDL_FRect
+    {
+      x = 11,
+      y = 11,
+      w = 9,
+      h = 11
+    };
+    private static readonly SDL_FRect SpaceshipFrame3 = new SDL_FRect
+    {
+      x = 1,
+      y = 11,
+      w = 9,
+      h = 12
+    };
+    private static SDL_FRect SpaceshipFrame = SpaceshipFrame1;
+    private ulong LastRender;
+
+    public Spaceship(SDL_FRect position)
+    {
+      Position = position;
+      LastRender = SDL_GetTicks();
+    }
+
+    public void Render(GameWindow window)
+    {
+      var ticks = SDL_GetTicks();
+      var interval = ticks - LastRender;
+      if (interval / 200 % 3 == 0)
+        SpaceshipFrame = SpaceshipFrame1;
+      else if (interval / 200 % 3 == 1)
+        SpaceshipFrame = SpaceshipFrame2;
+      else SpaceshipFrame = SpaceshipFrame3;
+
+      Position.w = SpaceshipFrame.w * 5;
+      Position.h = SpaceshipFrame.h * 5;
+      window.Render(SpaceshipFrame, Position);
+    }
+  }
+
+  public class GameObjectFactory
+  {
     private static readonly SDL_FRect SpaceshipFrame = new SDL_FRect
     {
       x = 1,
       y = 11,
       w = 9,
-      h = 10
+      h = 12
     };
     public Invader CreateInvader(int x, int y, int w, int h)
     {
       var position = new SDL_FRect { x = x, y = y, w = w, h = h };
-      return new Invader(position, InvaderFrame1, InvaderFrame2);
+      return new Invader(position);
     }
     public Spaceship CreateSpaceship(int x, int y, int w, int h)
     {
       var position = new SDL_FRect { x = x, y = y, w = w, h = h };
-      return new Spaceship(position, SpaceshipFrame);
+      return new Spaceship(position);
     }
   }
 }
