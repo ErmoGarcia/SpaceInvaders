@@ -1,5 +1,4 @@
 using SDL;
-using static SDL.SDL3;
 
 namespace SpaceInvaders
 {
@@ -8,107 +7,61 @@ namespace SpaceInvaders
     public void Render(GameWindow window);
   }
 
-  public class Invader : GameObject
+  public class Invader(SDL_FRect position) : GameObject
   {
-    public SDL_FRect Position;
-
-    private static readonly SDL_FRect InvaderFrame1 = new SDL_FRect
-    {
-      x = 1,
-      y = 1,
-      w = 11,
-      h = 8
-    };
-    private static readonly SDL_FRect InvaderFrame2 = new SDL_FRect
-    {
-      x = 13,
-      y = 1,
-      w = 11,
-      h = 8
-    };
-    private ulong LastRender;
-
-    public Invader(SDL_FRect position)
-    {
-      Position = position;
-      LastRender = SDL_GetTicks();
-    }
+    public SDL_FRect Position = position;
 
     public void Render(GameWindow window)
     {
-      var ticks = SDL_GetTicks();
-      var interval = ticks - LastRender;
-      if (interval / 1000 % 2 == 0)
-        window.Render(InvaderFrame1, Position);
-      else window.Render(InvaderFrame2, Position);
+      window.Render(SpritesManager.GetInvaderSprite(), Position);
     }
   }
 
-  public class Spaceship : GameObject
+  public class Spaceship(SDL_FRect position) : GameObject
   {
-    public SDL_FRect Position;
-
-    private static readonly SDL_FRect SpaceshipFrame1 = new SDL_FRect
-    {
-      x = 21,
-      y = 11,
-      w = 9,
-      h = 10
-    };
-    private static readonly SDL_FRect SpaceshipFrame2 = new SDL_FRect
-    {
-      x = 11,
-      y = 11,
-      w = 9,
-      h = 11
-    };
-    private static readonly SDL_FRect SpaceshipFrame3 = new SDL_FRect
-    {
-      x = 1,
-      y = 11,
-      w = 9,
-      h = 12
-    };
-    private static SDL_FRect SpaceshipFrame = SpaceshipFrame1;
-    private ulong LastRender;
-    public int Movement = 0;
-    private float MovementSpeed = 0.06F;
-
-    public Spaceship(SDL_FRect position)
-    {
-      Position = position;
-      LastRender = SDL_GetTicks();
-    }
+    public SDL_FRect Position = position;
+    public int MovementDirection { get; set; } = 0;
+    private readonly float MovementSpeed = 0.06F;
 
     public void Render(GameWindow window)
     {
-      var ticks = SDL_GetTicks();
-      var interval = ticks - LastRender;
-      if (interval / 200 % 3 == 0)
-        SpaceshipFrame = SpaceshipFrame1;
-      else if (interval / 200 % 3 == 1)
-        SpaceshipFrame = SpaceshipFrame2;
-      else SpaceshipFrame = SpaceshipFrame3;
-
-      Position.w = SpaceshipFrame.w * 5;
-      Position.h = SpaceshipFrame.h * 5;
-      Position.x += Movement * MovementSpeed;
-      Position.x = Math.Min(Position.x, 800 - Position.w - 10);
-      Position.x = Math.Max(Position.x, 10);
-      window.Render(SpaceshipFrame, Position);
+      Position.x += MovementDirection * MovementSpeed;
+      Position.x = Math.Min(Position.x, GameWindow.ScreenWidth - GameWindow.ScreenPadding - Position.w);
+      Position.x = Math.Max(Position.x, GameWindow.ScreenPadding);
+      window.Render(SpritesManager.GetSpaceshiptSprite(), Position);
     }
   }
 
   public class GameObjectFactory
   {
-    public Invader CreateInvader(int x, int y, int w, int h)
+    public static Invader CreateInvader(int xOffset, int yOffset)
     {
-      var position = new SDL_FRect { x = x, y = y, w = w, h = h };
+      int scaleFactor = 4;
+      int invaderGap = 32;
+      int invaderPadding = 30;
+      int invaderWidth = SpritesManager.InvaderSpriteWidth * scaleFactor;
+      int invaderHeight = SpritesManager.InvaderSpriteHeight * scaleFactor;
+      var position = new SDL_FRect
+      {
+        x = invaderPadding + xOffset * (invaderGap + invaderWidth),
+        y = invaderPadding + yOffset * (invaderGap + invaderHeight),
+        w = invaderWidth,
+        h = invaderHeight
+      };
       return new Invader(position);
     }
-    public Spaceship CreateSpaceship(int x, int y, int w, int h)
+    public static Spaceship CreateSpaceship()
     {
-      var position = new SDL_FRect { x = x, y = y, w = w, h = h };
+      int scaleFactor = 5;
+      int spaceshipWidth = SpritesManager.SpaceshipSpriteWidth * scaleFactor;
+      int spaceshipHeight = SpritesManager.SpaceshipSpriteHeight * scaleFactor;
+      var position = new SDL_FRect
+      {
+        x = GameWindow.ScreenWidth / 2 - spaceshipWidth / 2,
+        y = GameWindow.ScreenHeight - GameWindow.ScreenPadding - spaceshipHeight,
+        w = spaceshipWidth,
+        h = spaceshipHeight
+      };
       return new Spaceship(position);
     }
   }

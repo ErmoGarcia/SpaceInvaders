@@ -2,7 +2,7 @@
 using SDL;
 using SpaceInvaders;
 using static SDL.SDL3;
-using static SDL.SDL3_image;
+
 unsafe class Program
 {
   static void Init()
@@ -30,11 +30,9 @@ unsafe class Program
 
     bool run = true;
 
-    var window = new GameWindow(800, 600);
-    var objectsFactory = new GameObjectFactory();
+    var window = new GameWindow();
 
-    var spaceship = objectsFactory.CreateSpaceship(378, 540, 45, 50);
-    spaceship.Movement = 0;
+    var spaceship = GameObjectFactory.CreateSpaceship();
 
     var invadersPerRow = 10;
     var invaderRows = 4;
@@ -43,7 +41,7 @@ unsafe class Program
     {
       for (int j = 0; j < invaderRows; j++)
       {
-        invaders[i * invaderRows + j] = objectsFactory.CreateInvader(25 + 78 * i, 30 + 66 * j, 48, 36);
+        invaders[i * invaderRows + j] = GameObjectFactory.CreateInvader(i, j);
       }
     }
 
@@ -65,12 +63,12 @@ unsafe class Program
           if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_DOWN)
           {
             if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT)
-              spaceship.Movement = 1;
+              spaceship.MovementDirection = 1;
             else if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT)
-              spaceship.Movement = -1;
+              spaceship.MovementDirection = -1;
           }
           if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_UP)
-            spaceship.Movement = 0;
+            spaceship.MovementDirection = 0;
         }
       } while (eventsRead == events_per_peep);
 

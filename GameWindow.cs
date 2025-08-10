@@ -10,12 +10,15 @@ namespace SpaceInvaders
     public SDL_Window* Window;
     public SDL_Renderer* Renderer;
     public SDL_Texture* SpriteSheet;
+    public static readonly int ScreenWidth = 800;
+    public static readonly int ScreenHeight = 600;
+    public static readonly int ScreenPadding = 10;
 
-    public GameWindow(int screenWidth, int screenHeight)
+    public GameWindow()
     {
       Init();
 
-      Window = SDL_CreateWindow("Space Invaders"u8, screenWidth, screenHeight, 0);
+      Window = SDL_CreateWindow("Space Invaders"u8, ScreenWidth, ScreenHeight, 0);
       if (Window == null)
       {
         Log("Window could not be created! SDL error: %s\n");
