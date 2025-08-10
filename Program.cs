@@ -34,6 +34,7 @@ unsafe class Program
     var objectsFactory = new GameObjectFactory();
 
     var spaceship = objectsFactory.CreateSpaceship(378, 540, 45, 50);
+    spaceship.Movement = 0;
 
     var invadersPerRow = 10;
     var invaderRows = 4;
@@ -58,9 +59,22 @@ unsafe class Program
       {
         eventsRead = SDL_PeepEvents(events, SDL_EventAction.SDL_GETEVENT, SDL_EventType.SDL_EVENT_FIRST, SDL_EventType.SDL_EVENT_LAST);
         for (int i = 0; i < eventsRead; i++)
+        {
           if (events[i].Type == SDL_EventType.SDL_EVENT_QUIT)
             run = false;
+          if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_DOWN)
+          {
+            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT)
+              spaceship.Movement = 1;
+            else if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT)
+              spaceship.Movement = -1;
+          }
+          if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_UP)
+            spaceship.Movement = 0;
+        }
       } while (eventsRead == events_per_peep);
+
+
 
       SDL_SetRenderDrawColor(window.Renderer, 0, 0, 0, 255); // Black background
       SDL_RenderClear(window.Renderer);

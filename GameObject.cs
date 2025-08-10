@@ -71,6 +71,8 @@ namespace SpaceInvaders
     };
     private static SDL_FRect SpaceshipFrame = SpaceshipFrame1;
     private ulong LastRender;
+    public int Movement = 0;
+    private float MovementSpeed = 0.06F;
 
     public Spaceship(SDL_FRect position)
     {
@@ -90,19 +92,15 @@ namespace SpaceInvaders
 
       Position.w = SpaceshipFrame.w * 5;
       Position.h = SpaceshipFrame.h * 5;
+      Position.x += Movement * MovementSpeed;
+      Position.x = Math.Min(Position.x, 800 - Position.w - 10);
+      Position.x = Math.Max(Position.x, 10);
       window.Render(SpaceshipFrame, Position);
     }
   }
 
   public class GameObjectFactory
   {
-    private static readonly SDL_FRect SpaceshipFrame = new SDL_FRect
-    {
-      x = 1,
-      y = 11,
-      w = 9,
-      h = 12
-    };
     public Invader CreateInvader(int x, int y, int w, int h)
     {
       var position = new SDL_FRect { x = x, y = y, w = w, h = h };
