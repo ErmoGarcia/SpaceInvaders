@@ -68,7 +68,10 @@ unsafe class Program
               spaceship.MovementDirection = -1;
           }
           if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_UP)
-            spaceship.MovementDirection = 0;
+            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT && spaceship.MovementDirection == 1)
+              spaceship.MovementDirection = 0;
+            else if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT && spaceship.MovementDirection == -1)
+              spaceship.MovementDirection = 0;
         }
       } while (eventsRead == events_per_peep);
 

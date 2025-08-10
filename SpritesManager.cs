@@ -45,11 +45,13 @@ namespace SpaceInvaders
       w = SpaceshipSpriteWidth,
       h = SpaceshipSpriteHeight
     };
+    private static readonly ulong invaderAnimationRateMs = 1000;
+    private static readonly ulong spaceshipAnimationRateMs = 200;
 
     public static SDL_FRect GetInvaderSprite()
     {
       var ticks = SDL_GetTicks();
-      if (ticks / 1000 % 2 == 0)
+      if (ticks / invaderAnimationRateMs % 2 == 0)
         return InvaderSprite1;
       else return InvaderSprite2;
     }
@@ -57,7 +59,7 @@ namespace SpaceInvaders
     public static SDL_FRect GetSpaceshiptSprite()
     {
       var ticks = SDL_GetTicks();
-      if (ticks / 200 % 3 == 0)
+      if (ticks / spaceshipAnimationRateMs % 3 == 0)
         return SpaceshipSprite1;
       else if (ticks / 200 % 3 == 1)
         return SpaceshipSprite2;
