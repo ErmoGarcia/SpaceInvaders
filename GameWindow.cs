@@ -1,0 +1,60 @@
+using System.Text;
+using SDL;
+using static SDL.SDL3;
+using static SDL.SDL3_image;
+
+namespace SpaceInvaders 
+{
+  unsafe public class GameWindow
+  {
+    public SDL_Window* Window;
+    public SDL_Renderer* Renderer;
+    public SDL_Texture* SpriteSheet;
+
+    public GameWindow(int screenWidth, int screenHeight)
+    {
+      Init();
+
+      Window = SDL_CreateWindow("Space Invaders"u8, screenWidth, screenHeight, 0);
+      if (Window == null)
+      {
+        Log("Window could not be created! SDL error: %s\n");
+      }
+      Renderer = SDL_CreateRenderer(Window, (Utf8String)null);
+      if (Renderer == null)
+      {
+        Log("Renderer could not be created! SDL error: %s\n");
+      }
+      SpriteSheet = IMG_LoadTexture(Renderer, "sprites.png");
+      if (SpriteSheet == null)
+      {
+        Log("Sprite sheet could not be loaded! SDL error: %s\n");
+      }
+    }
+
+    static void Init()
+    {
+      const SDL_InitFlags init_flags = SDL_InitFlags.SDL_INIT_VIDEO;
+      if (!SDL_InitSubSystem(init_flags))
+        throw new InvalidOperationException($"failed to initialise SDL. Error: {SDL_GetError()}");
+    }
+
+    public void Close()
+    {
+      SDL_DestroyWindow(Window);
+      SDL_Quit();
+    }
+
+    void Log(string msg)
+    {
+      byte[] bytes = Encoding.UTF8.GetBytes(msg);
+      fixed (byte* ptr = bytes)
+        SDL_Log(ptr, __arglist(SDL_GetError()));
+    }
+
+    public void Render(SDL_FRect srcRect, SDL_FRect dstRect)
+    {
+      SDL_RenderTexture(Renderer, SpriteSheet, &srcRect, &dstRect);
+    }
+  }
+}
