@@ -33,19 +33,8 @@ unsafe class Program
     var window = new GameWindow();
 
     Spaceship spaceship = GameObjectFactory.CreateSpaceship();
-
     Bullet? bullet = null;
-
-    var invadersPerRow = 10;
-    var invaderRows = 4;
-    Invader[] invaders = new Invader[invaderRows * invadersPerRow];
-    for (int i = 0; i < invadersPerRow; i++)
-    {
-      for (int j = 0; j < invaderRows; j++)
-      {
-        invaders[i * invaderRows + j] = GameObjectFactory.CreateInvader(i, j);
-      }
-    }
+    InvaderCrew invaderCrew = new();
 
     do
     {
@@ -61,13 +50,16 @@ unsafe class Program
         bullet = spaceship.Shoot();
 
       if (bullet != null)
+      {
         bullet.Render(window);
+        if (invaderCrew.CheckCollision(bullet))
+          bullet = null;
+      }
 
       if (bullet?.Position.y < 0)
         bullet = null;
 
-      foreach (var invader in invaders)
-          invader.Render(window);
+      invaderCrew.Render(window);
 
       SDL_RenderPresent(window.Renderer);
     } while (state.Running);
