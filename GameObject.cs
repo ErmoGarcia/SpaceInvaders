@@ -1,5 +1,4 @@
 using SDL;
-using static SDL.SDL3;
 
 namespace SpaceInvaders
 {
@@ -23,10 +22,6 @@ namespace SpaceInvaders
     public SDL_FRect Position = position;
     public int MovementDirection { get; set; } = 0;
     private readonly float MovementSpeed = 0.06F;
-    private readonly ulong ReloadTime = 500;
-    private ulong LastShot = 0;
-
-    public bool IsReloading() => SDL_GetTicks() - LastShot < ReloadTime;
 
     public void Render(GameWindow window)
     {
@@ -38,7 +33,6 @@ namespace SpaceInvaders
 
     public Bullet Shoot()
     {
-      LastShot = SDL_GetTicks();
       float bulletPostionX = Position.x + Position.w / 2;
       float bulletPostionY = GameWindow.ScreenHeight - (GameWindow.ScreenPadding + Position.h);
       return GameObjectFactory.CreateBullet(bulletPostionX, bulletPostionY);

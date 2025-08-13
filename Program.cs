@@ -28,13 +28,13 @@ unsafe class Program
   {
     Init();
 
-    bool run = true;
+    var state = new GameState(true, false, 0);
 
     var window = new GameWindow();
 
     Spaceship spaceship = GameObjectFactory.CreateSpaceship();
 
-    var bullets = new List<Bullet>();
+    Bullet? bullet = null;
 
     var invadersPerRow = 10;
     var invaderRows = 4;
@@ -49,50 +49,28 @@ unsafe class Program
 
     do
     {
-      SDL_PumpEvents();
-
-      int eventsRead;
-      int events_per_peep = 64;
-      SDL_Event[] events = new SDL_Event[events_per_peep];
-
-      do
-      {
-        eventsRead = SDL_PeepEvents(events, SDL_EventAction.SDL_GETEVENT, SDL_EventType.SDL_EVENT_FIRST, SDL_EventType.SDL_EVENT_LAST);
-        for (int i = 0; i < eventsRead; i++)
-        {
-          if (events[i].Type == SDL_EventType.SDL_EVENT_QUIT)
-            run = false;
-          if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_DOWN)
-          {
-            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT)
-              spaceship.MovementDirection = 1;
-            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT)
-              spaceship.MovementDirection = -1;
-            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_SPACE)
-              if (!spaceship.IsReloading())
-                bullets.Add(spaceship.Shoot());
-          }
-          if (events[i].Type == SDL_EventType.SDL_EVENT_KEY_UP)
-            if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_RIGHT && spaceship.MovementDirection == 1)
-              spaceship.MovementDirection = 0;
-            else if (events[i].key.scancode == SDL_Scancode.SDL_SCANCODE_LEFT && spaceship.MovementDirection == -1)
-              spaceship.MovementDirection = 0;
-        }
-      } while (eventsRead == events_per_peep);
+      state.ProcessInput();
 
       SDL_SetRenderDrawColor(window.Renderer, 0, 0, 0, 255); // Black background
       SDL_RenderClear(window.Renderer);
 
+      spaceship.MovementDirection = state.MovementDirection;
       spaceship.Render(window);
 
-      foreach (var bullet in bullets)
+      if (bullet == null && state.Shooting)
+        bullet = spaceship.Shoot();
+
+      if (bullet != null)
         bullet.Render(window);
 
+      if (bullet?.Position.y < 0)
+        bullet = null;
+
       foreach (var invader in invaders)
-        invader.Render(window);
+          invader.Render(window);
 
       SDL_RenderPresent(window.Renderer);
-    } while (run);
+    } while (state.Running);
 
     window.Close();
   }
