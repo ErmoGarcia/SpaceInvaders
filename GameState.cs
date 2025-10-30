@@ -8,6 +8,8 @@ namespace SpaceInvaders
     public bool Running { get; set; } = running;
     public bool Shooting { get; set; } = shooting;
     public int MovementDirection { get; set; } = movementDirection;
+    public bool GameOver { get; set; }
+    
 
     unsafe public void ProcessInput()
     {
@@ -41,6 +43,18 @@ namespace SpaceInvaders
             Shooting = false;
         }
       } while (readEvents);
+    }
+
+    public bool CheckGameOver(InvaderCrew invaders)
+    {
+      foreach (var invaderCol in invaders.InvadersGrid)
+        if (invaderCol.Count > 0 && invaderCol.Peek().Position.y > GameWindow.ScreenHeight)
+        {
+          GameOver = true;
+          return GameOver;
+        }      
+      GameOver = false;
+      return GameOver;
     }
   }
 }

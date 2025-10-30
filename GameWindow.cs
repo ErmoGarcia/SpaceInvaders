@@ -2,6 +2,7 @@ using System.Text;
 using SDL;
 using static SDL.SDL3;
 using static SDL.SDL3_image;
+using static SDL.SDL3_ttf;
 
 namespace SpaceInvaders 
 {
@@ -40,12 +41,14 @@ namespace SpaceInvaders
       const SDL_InitFlags init_flags = SDL_InitFlags.SDL_INIT_VIDEO;
       if (!SDL_InitSubSystem(init_flags))
         throw new InvalidOperationException($"failed to initialise SDL. Error: {SDL_GetError()}");
+      TTF_Init();
     }
 
     public void Close()
     {
       SDL_DestroyWindow(Window);
       SDL_Quit();
+      TTF_Quit();
     }
 
     void Log(string msg)

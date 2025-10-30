@@ -43,6 +43,13 @@ unsafe class Program
       SDL_SetRenderDrawColor(window.Renderer, 0, 0, 0, 255); // Black background
       SDL_RenderClear(window.Renderer);
 
+      if (state.GameOver || state.CheckGameOver(invaderCrew))
+      {
+        TitleScreens.RenderGameOver(window);
+        SDL_RenderPresent(window.Renderer);
+        continue;
+      }
+
       spaceship.MovementDirection = state.MovementDirection;
       spaceship.Render(window);
 

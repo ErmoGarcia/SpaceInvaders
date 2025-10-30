@@ -61,7 +61,7 @@ namespace SpaceInvaders
       var ticks = SDL_GetTicks();
       if (ticks / spaceshipAnimationRateMs % 3 == 0)
         return SpaceshipSprite1;
-      else if (ticks / 200 % 3 == 1)
+      else if (ticks / spaceshipAnimationRateMs % 3 == 1)
         return SpaceshipSprite2;
       else return SpaceshipSprite3;
     }

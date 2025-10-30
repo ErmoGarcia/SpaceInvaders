@@ -1,9 +1,12 @@
+using static SDL.SDL3;
+
 namespace SpaceInvaders
 {
   public class InvaderCrew
   {
     private static readonly int InvaderCols = 10;
     private static readonly int InvaderRows = 4;
+    private ulong LastMove = SDL_GetTicks(); 
     public Stack<Invader>[] InvadersGrid = CreateInvaderCrew();
 
     private static Stack<Invader>[] CreateInvaderCrew()
@@ -39,9 +42,16 @@ namespace SpaceInvaders
 
     public void Render(GameWindow window)
     {
+      bool moveDown = (SDL_GetTicks() - LastMove) / 1000 == 2;
       foreach (var invaderCol in InvadersGrid)
         foreach (var invader in invaderCol)
+        {
+          if (moveDown)
+            invader.Position.y += 32;
           invader.Render(window);
+        }
+      if (moveDown)
+        LastMove = SDL_GetTicks();
     }
   }
 }
